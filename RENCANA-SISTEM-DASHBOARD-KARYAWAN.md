@@ -29,8 +29,8 @@ dibangun akan menggantikan dua hal itu:
   `DEPARTEMENT`, `DIVISION`, `POSITION`, `JOIN DATE`, `EMPLOYEE TYPE`, `END OF PROB PERIOD`,
   `WORKING DURATION`, `EFFECTIVE DATE`, `PTKP`, `PLACE OF BORN`, `DATE OF BORN`, `AGE`,
   `GENDER`, `HOMEBASE`, `LAST EDUCATION`.
-- Kolom kosong (18–24, 26–37) **sengaja dikosongkan HR** dan tidak akan diolah aplikasi.
-- Nama terisi pada 284 baris (baris 56–339); baris 2–55 namanya dikosongkan HR.
+- Kolom kosong (18–24, 26–37) sengaja dikosongkan dan tidak akan diolah aplikasi.
+- Sel kosong (nama di sebagian baris, HOMEBASE, pendidikan, dll.) adalah bagian data dummy yang dikirim — di file asli bisa saja kosong juga.
 - Sheet 2 `Database TKA`: 7 kolom, 6 karyawan TKA (ID `XC2607xxx`), banyak sel kosong.
 
 ### 2.2 `BRANCHMARK DATABASE PROJECT.xlsx` — acuan
@@ -42,18 +42,24 @@ dibangun akan menggantikan dua hal itu:
 | `SAMPLE DATABASE` | 30 baris contoh dengan 10 kolom tersebut |
 | `HEADCOUNT ACTUAL` | Matriks DEPT × DIVISI × jabatan (OPERATOR, STAFF, LEADER, SPV, JR MANAGER, MANAGER, TKA); TOTAL baris 18, TOTAL ALL = 284 |
 
-### 2.3 Temuan data yang perlu diputuskan HR
+### 2.3 Catatan struktur file
 
-- **Basis angka beda**: baris berstatus 338 · nama terisi 284 · TOTAL ALL HEADCOUNT ACTUAL 284.
-  Perlu dipilih satu basis resmi untuk seluruh chart.
+> **File Excel yang dipelajari adalah data palsu/dummy.** Nama dan sel yang kosong memang
+> bagian dari struktur file, bukan masalah data HR. Angka di bagian ini hanya untuk uji coba.
+
+Struktur yang wajib ditangani aplikasi (berlaku untuk file asli nanti):
+
+- **Kolom NAMA tidak punya header** di baris 1 (posisi kolom C) → parser membaca berdasarkan posisi kolom.
+- **Sel kosong banyak** (nama, HOMEBASE, PLACE OF BORN, LAST EDUCATION, dll.) → tidak boleh jadi error; kolom kosong yang sengaja dikosongkan diabaikan dan tidak divalidasi wajib.
+- **Kolom kosong tetap ada** (18–24, 26–37) → tidak diolah aplikasi.
 - **Nama dept/divisi beda antar dua file**, perlu tabel mapping sebelum upload:
   - HEADCOUNT: `HR-GA FINANCE`, `GA FINANCE`, `HSE EXIM`, `BUSSINES UNIT`, `PRESS`, `QC NON SITE`, `QC AFTER BUFFING`, `QC TRIMMING AND PACKING`, `REPAIR MOLD`
   - DATABASE: `HRGA & FINANCE`, `GA TEKNIK`, `CMD`, `PRESS PHYLON`, `TRIMMING`, `QC`, `SALES`, `TEKNIK`
-- **Kolom NAMA tidak punya header** di baris 1 (posisi kolom C).
-- **Nilai tidak konsisten**: `Mts`/`MTS`, `Smp`/`SMP`, `SMA` (mentah) vs `SMK/SMA` (sample), spasi liar di `PLACEMENT`.
-- **HOMEBASE kosong 31 baris**, `PLACE OF BORN` kosong 8 baris → untuk target 70% dihitung "bukan Batang".
-- **TKA selisih**: sheet Database TKA ada 6 orang, kolom TKA di HEADCOUNT ACTUAL bernilai 5.
+- **Nilai tidak konsisten**: `Mts`/`MTS`, `Smp`/`SMP`, `SMA` vs `SMK/SMA`, spasi liar di `PLACEMENT` → normalisasi saat upload.
+- **Baris kosong di ekor file** (setelah baris data terakhir) → dilewati.
+- **Merged cell** di sheet HEADCOUNT ACTUAL → ditangani saat baca.
 - `AGE` dan `WORKING DURATION` berupa teks `"X Tahun, Y Bulan, Z Hari"` → bisa dihitung ulang dari `DATE OF BORN` / `JOIN DATE`.
+- `TKA`: sheet Database TKA (6 baris) dan kolom TKA di HEADCOUNT ACTUAL (5) belum tentu sama → ditampilkan terpisah apa adanya.
 
 ---
 
@@ -172,10 +178,8 @@ Alur:
 
 ## 8. Yang Diminta dari HR
 
-1. Konfirmasi **basis resmi** jumlah karyawan: 338 (semua baris berstatus) atau 284 (nama terisi).
-2. Tabel **mapping nama dept/divisi** antara file DATABASE dan file HEADCOUNT ACTUAL.
-3. Aturan untuk **HOMEBASE kosong** (usul: dihitung "bukan Batang").
+1. Contoh file Excel **terbaru** untuk uji coba upload, dan konfirmasi formatnya tetap sama dengan `DATABASE KARYAWAN.xlsx` sheet 1.
+2. Tabel **mapping nama dept/divisi** kalau HEADCOUNT ACTUAL dan file karyawan memang memakai penamaan berbeda.
+3. Aturan untuk **HOMEBASE kosong** pada target 70% (usul: dihitung "bukan Batang").
 4. Konfirmasi nilai standar **LAST EDUCATION** (SMK/SMA, MTS, SMP, D3, S1, …).
-5. Angka **TKA** yang benar: 6 (sheet TKA) atau 5 (HEADCOUNT ACTUAL).
-6. Konfirmasi bahwa **kolom NAMA** boleh diberi header resmi `NAMA` di file upload.
-7. Contoh file Excel terbaru untuk uji coba upload.
+5. Konfirmasi kolom **NAMA** boleh diberi header resmi `NAMA` di file upload.
