@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Karyawan — PT Xinxun Teknologi Indonesia</title>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.54.1/dist/apexcharts.min.js"></script>
+<style>
+  :root{--bg:#f5f7fb;--card:#fff;--ink:#1e2430;--muted:#6b7689;--line:#e6eaf2;--brand:#2563eb;--warn:#f59e0b;--ok:#16a34a;--bad:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:18px 24px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  main{max-width:1240px;margin:0 auto;padding:20px 24px 48px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+  .kpi .value{font-size:26px;font-weight:700;margin-top:4px}
+  .kpi .sub{font-size:12px;color:var(--muted)}
+  .kpi.bad .value{color:var(--bad)} .kpi.ok .value{color:var(--ok)}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card h2{margin:0 0 2px;font-size:15px}
+  .card .hint{color:var(--muted);font-size:12px;margin-bottom:8px}
+  .c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+  @media(max-width:900px){.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
+  .note{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 14px;font-size:12.5px;margin-bottom:16px}
+  footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dashboard Karyawan — PT Xinxun Teknologi Indonesia</h1>
+  <p>Contoh chart dengan ApexCharts · data dari <code>DATABASE KARYAWAN.xlsx</code> (338 baris berstatus) dan <code>BRANCHMARK DATABASE PROJECT.xlsx</code> — sheet HEADCOUNT ACTUAL</p>
+</header>
+<main>
+  <div class="note"><b>Data contoh.</b> HOMEBASE kosong (31 baris) dihitung "bukan Batang". Angka TKA di HEADCOUNT ACTUAL (5) dan sheet Database TKA (6) masih selisih — menunggu konfirmasi HR.</div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="label">Total Karyawan</div><div class="value">338</div><div class="sub">semua baris berstatus</div></div>
+    <div class="kpi ok"><div class="label">Aktif</div><div class="value">273</div><div class="sub">NON-AKTIF 65</div></div>
+    <div class="kpi bad"><div class="label">Karyawan Batang</div><div class="value">65,7%</div><div class="sub">222 dari 338 · target 70%</div></div>
+    <div class="kpi"><div class="label">Kurang</div><div class="value">15</div><div class="sub">orang untuk capai 70%</div></div>
+    <div class="kpi"><div class="label">Total TKA</div><div class="value">6</div><div class="sub">sheet Database TKA</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card c4">
+      <h2>Target 70% Karyawan Asal Kabupaten Batang</h2>
+      <div class="hint">HOMEBASE = BATANG terhadap seluruh karyawan</div>
+      <div id="gauge"></div>
+    </div>
+    <div class="card c4">
+      <h2>Komposisi Asal Daerah</h2>
+      <div class="hint">Batang / luar Batang / tidak diketahui</div>
+      <div id="donutAsal"></div>
+    </div>
+    <div class="card c4">
+      <h2>Status Kepegawaian</h2>
+      <div class="hint">EMPLOYEE TYPE</div>
+      <div id="donutType"></div>
+    </div>
+
+    <div class="card c6">
+      <h2>Top Asal Daerah Karyawan</h2>
+      <div class="hint">10 kabupaten teratas + lainnya; HOMEBASE kosong dipisah</div>
+      <div id="barAsal"></div>
+    </div>
+    <div class="card c6">
+      <h2>HEADCOUNT ACTUAL per Divisi &amp; Jabatan</h2>
+      <div class="hint">Digitalisasi matriks HEADCOUNT ACTUAL (basis 279 + TKA 5 = 284)</div>
+      <div id="stackHeadcount"></div>
+    </div>
+
+    <div class="card c6">
+      <h2>Jumlah Karyawan per Divisi</h2>
+      <div class="hint">Dari DATABASE KARYAWAN (338 baris)</div>
+      <div id="barDivisi"></div>
+    </div>
+    <div class="card c6">
+      <h2>Pendidikan Terakhir</h2>
+      <div class="hint">LAST EDUCATION (186 baris kosong ditampilkan terpisah)</div>
+      <div id="barEdu"></div>
+    </div>
+
+    <div class="card c7">
+      <h2>Tren Join Karyawan per Bulan (2026)</h2>
+      <div class="hint">JOIN DATE</div>
+      <div id="lineJoin"></div>
+    </div>
+    <div class="card c5">
+      <h2>Gender</h2>
+      <div class="hint">GENDER</div>
+      <div id="donutGender"></div>
+    </div>
+  </div>
+
+  <footer>Contoh mockup — angka diambil dari file Excel saat ini, siap diganti data live.</footer>
+</main>
+
+<script>
+const fmt = n => n.toLocaleString('id-ID');
+const base = {chart:{fontFamily:'inherit',toolbar:{show:false}},dataLabels:{enabled:false},legend:{position:'bottom'},grid:{borderColor:'#eef1f6'}};
+
+/* 1. Gauge 70% */
+new ApexCharts(document.querySelector('#gauge'), {
+  ...base,
+  chart:{...base.chart,type:'radialBar',height:250},
+  series:[65.7],
+  plotOptions:{radialBar:{startAngle:-110,endAngle:110,hollow:{size:'58%'},
+    track:{background:'#eef1f6'},dataLabels:{show:true,name:{show:true,fontSize:'13px',color:'#6b7689',offsetY:-8},
+    value:{fontSize:'30px',fontWeight:700,color:'#dc2626',offsetY:4,formatter:v=>v.toFixed(1)+'%'},
+    total:{show:true,label:'Target 70%',fontSize:'12px',color:'#6b7689',formatter:()=> '222 / 338'}}}},
+  colors:['#dc2626']
+}).render();
+
+/* 2. Donut asal */
+new ApexCharts(document.querySelector('#donutAsal'), {
+  ...base,
+  chart:{...base.chart,type:'donut',height:250},
+  series:[222,85,31],
+  labels:['Batang','Luar Batang','Tidak diketahui'],
+  colors:['#2563eb','#94a3b8','#e2e8f0'],
+  stroke:{width:0},
+  legend:{...base.legend,formatter:(s,v)=>s+' — '+fmt(v)},
+  plotOptions:{pie:{donut:{size:'62%'}}},
+  tooltip:{y:{formatter:v=>fmt(v)+' karyawan'}}
+}).render();
+
+/* 3. Donut tipe */
+new ApexCharts(document.querySelector('#donutType'), {
+  ...base,
+  chart:{...base.chart,type:'donut',height:250},
+  series:[222,110,6],
+  labels:['PERMANENT','PROBATION','GMP'],
+  colors:['#16a34a','#f59e0b','#64748b'],
+  stroke:{width:0},
+  legend:{...base.legend,formatter:(s,v)=>s+' — '+fmt(v)},
+  plotOptions:{pie:{donut:{size:'62%'}}},
+  tooltip:{y:{formatter:v=>fmt(v)+' karyawan'}}
+}).render();
+
+/* 4. Bar asal daerah (per-point warna) */
+const asal = [
+  {x:'BATANG',y:222,fillColor:'#2563eb'},
+  {x:'BREBES',y:22,fillColor:'#94a3b8'},
+  {x:'KENDAL',y:11,fillColor:'#94a3b8'},
+  {x:'TEGAL',y:9,fillColor:'#94a3b8'},
+  {x:'PEKALONGAN',y:9,fillColor:'#94a3b8'},
+  {x:'TANGERANG',y:4,fillColor:'#94a3b8'},
+  {x:'KUDUS',y:3,fillColor:'#94a3b8'},
+  {x:'CILACAP',y:3,fillColor:'#94a3b8'},
+  {x:'JAKARTA',y:2,fillColor:'#94a3b8'},
+  {x:'KARAWANG',y:2,fillColor:'#94a3b8'},
+  {x:'Lainnya (16 kab.)',y:20,fillColor:'#cbd5e1'},
+  {x:'Tidak diketahui',y:31,fillColor:'#fca5a5'}
+];
+new ApexCharts(document.querySelector('#barAsal'), {
+  ...base,
+  chart:{...base.chart,type:'bar',height:300},
+  series:[{name:'Karyawan',data:asal}],
+  plotOptions:{bar:{horizontal:true,barHeight:'62%',borderRadius:4,distributed:false}},
+  xaxis:{categories:asal.map(d=>d.x),axisBorder:{show:false},axisTicks:{show:false}},
+  grid:{...base.grid,xaxis:{lines:{show:true}},yaxis:{lines:{show:false}}},
+  tooltip:{y:{formatter:v=>fmt(v)+' karyawan'}}
+}).render();
+
+/* 5. Stacked bar HEADCOUNT per divisi */
+const posNames = ['OPERATOR','STAFF','LEADER','SPV','JR MANAGER','MANAGER'];
+const hc = {
+  'HR':            [4,0,1,1,0,0],
+  'GA FINANCE':    [0,2,1,0,0,1],
+  'HSE EXIM':      [0,0,0,1,0,0],
+  'MARKETING':     [0,0,1,0,0,0],
+  'BUFFING':       [118,2,4,2,1,1],
+  'PRESS':         [36,2,4,2,0,0],
+  'TRIMMING':      [25,1,3,1,0,0],
+  'QC INCOMING':   [30,2,1,1,1,0],
+  'QC AFTER BUFFING':[0,0,2,0,0,0],
+  'QC PRESS IN LINE':[0,0,1,1,0,0],
+  'QC TRIMMING AND PACKING':[0,0,1,0,0,0],
+  'QC NON SITE':   [6,0,0,0,0,0],
+  'QC LAB':        [1,0,0,1,0,0],
+  'MEKANIK':       [4,3,0,0,0,0],
+  'PPIC':          [5,3,0,0,0,0],
+  'MOLD':          [0,0,0,2,0,0]
+};
+const divs = Object.keys(hc);
+const hcSeries = posNames.map((p,i)=>({name:p,data:divs.map(d=>hc[d][i])}));
+new ApexCharts(document.querySelector('#stackHeadcount'), {
+  ...base,
+  chart:{...base.chart,type:'bar',height:380,stacked:true},
+  series:hcSeries,
+  plotOptions:{bar:{horizontal:true,barHeight:'65%',borderRadius:3}},
+  xaxis:{categories:divs,axisBorder:{show:false},axisTicks:{show:false}},
+  colors:['#2563eb','#38bdf8','#16a34a','#f59e0b','#8b5cf6','#dc2626'],
+  legend:{...base.legend,position:'top',fontSize:'12px'},
+  grid:{...base.grid,xaxis:{lines:{show:true}},yaxis:{lines:{show:false}}},
+  tooltip:{y:{formatter:v=>fmt(v)+' orang'}}
+}).render();
+
+/* 6. Bar divisi (DB karyawan) */
+const divData = [
+  ['BUFFING',149],['PRESS PHYLON',54],['TRIMMING',34],['QC',23],['PPIC',12],
+  ['QC BUFFING',9],['QC INCOMING',8],['QC FINISHING',8],['MEKANIK',7],['GA',6],
+  ['QC PRESS',6],['HR',4],['FINANCE',3],['LAINNYA (9 div.)',16]
+];
+new ApexCharts(document.querySelector('#barDivisi'), {
+  ...base,
+  chart:{...base.chart,type:'bar',height:320},
+  series:[{name:'Karyawan',data:divData.map(d=>d[1])}],
+  plotOptions:{bar:{horizontal:true,barHeight:'62%',borderRadius:4}},
+  colors:['#0ea5e9'],
+  xaxis:{categories:divData.map(d=>d[0]),axisBorder:{show:false},axisTicks:{show:false}},
+  grid:{...base.grid,xaxis:{lines:{show:true}},yaxis:{lines:{show:false}}},
+  tooltip:{y:{formatter:v=>fmt(v)+' karyawan'}}
+}).render();
+
+/* 7. Pendidikan */
+const edu = [['Kosong',186],['SMK',86],['SMA',35],['S1',17],['SMP',6],['D3',3],['SD',2],['MTS',2],['MA',1]];
+new ApexCharts(document.querySelector('#barEdu'), {
+  ...base,
+  chart:{...base.chart,type:'bar',height:320},
+  series:[{name:'Karyawan',data:edu.map((d,i)=>({x:d[0],y:d[1],fillColor:i===0?'#cbd5e1':'#6366f1'}))}],
+  plotOptions:{bar:{horizontal:true,barHeight:'62%',borderRadius:4}},
+  xaxis:{categories:edu.map(d=>d[0]),axisBorder:{show:false},axisTicks:{show:false}},
+  grid:{...base.grid,xaxis:{lines:{show:true}},yaxis:{lines:{show:false}}},
+  tooltip:{y:{formatter:v=>fmt(v)+' karyawan'}}
+}).render();
+
+/* 8. Tren join */
+new ApexCharts(document.querySelector('#lineJoin'), {
+  ...base,
+  chart:{...base.chart,type:'area',height:280},
+  series:[{name:'Join',data:[1,35,131,106,10,8,47]}],
+  xaxis:{categories:['Jun','Jul','Agu','Sep','Okt','Nov','Des'],axisBorder:{show:false},axisTicks:{show:false}},
+  colors:['#2563eb'],
+  fill:{type:'gradient',gradient:{shadeIntensity:1,opacityFrom:.35,opacityTo:.05,stops:[0,100]}},
+  stroke:{curve:'smooth',width:3},
+  markers:{size:4},
+  yaxis:{labels:{formatter:v=>fmt(v)}},
+  tooltip:{y:{formatter:v=>fmt(v)+' karyawan'}}
+}).render();
+
+/* 9. Gender */
+new ApexCharts(document.querySelector('#donutGender'), {
+  ...base,
+  chart:{...base.chart,type:'donut',height:280},
+  series:[199,134,5],
+  labels:['Laki-laki','Perempuan','Tidak diketahui'],
+  colors:['#2563eb','#ec4899','#e2e8f0'],
+  stroke:{width:0},
+  legend:{...base.legend,formatter:(s,v)=>s+' — '+fmt(v)},
+  plotOptions:{pie:{donut:{size:'62%'}}},
+  tooltip:{y:{formatter:v=>fmt(v)+' karyawan'}}
+}).render();
+</script>
+</body>
+</html>
