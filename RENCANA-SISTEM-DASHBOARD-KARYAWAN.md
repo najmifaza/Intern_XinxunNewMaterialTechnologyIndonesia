@@ -13,7 +13,9 @@
 
 Data karyawan saat ini dikelola lewat file Excel (`DATABASE KARYAWAN.xlsx`) dan rekap
 kepala divisi masih dihitung manual di `BRANCHMARK DATABASE PROJECT.xlsx`. Sistem yang
-dibangun akan menggantikan dua hal itu:
+dibangun memakai **sumber data tunggal `DATABASE KARYAWAN.xlsx`** (sheet 1 + sheet
+`Database TKA`); rekap `HEADCOUNT ACTUAL` tidak dipakai lagi karena angkanya dihitung
+ulang dari data karyawan. Sistem akan:
 
 1. **Upload data karyawan** dari file Excel berstruktur yang sudah ada (tanpa ubah format kerja HR).
 2. **Dashboard statistik** dengan chart, termasuk pemenuhan target 70% karyawan berasal dari Kabupaten Batang.
@@ -40,7 +42,7 @@ dibangun akan menggantikan dua hal itu:
 | `TIMELINE` | Kerangka Tertulis 29/12/2026–08/01/2027 · Start Project 11–22/01/2027 · Revision Time 25–29/01/2027 |
 | `COLOUMN` | 10 kolom target: EMPLOYEE STATUS, DEPARTEMENT, DIVISION, POSITION, EMPLOYEE TYPE, TAX STATUS, AGE, GENDER, HOMEBASE, LAST EDUCATION |
 | `SAMPLE DATABASE` | 30 baris contoh dengan 10 kolom tersebut |
-| `HEADCOUNT ACTUAL` | Matriks DEPT × DIVISI × jabatan (OPERATOR, STAFF, LEADER, SPV, JR MANAGER, MANAGER, TKA); TOTAL baris 18, TOTAL ALL = 284 |
+| `HEADCOUNT ACTUAL` | Matriks DEPT × DIVISI × jabatan — **tidak dipakai lagi** sebagai sumber data (penamaan dept/divisi beda dengan file karyawan, dan isinya bisa dihitung ulang dari data upload) |
 
 ### 2.3 Catatan struktur file
 
@@ -52,14 +54,10 @@ Struktur yang wajib ditangani aplikasi (berlaku untuk file asli nanti):
 - **Kolom NAMA tidak punya header** di baris 1 (posisi kolom C) → parser membaca berdasarkan posisi kolom.
 - **Sel kosong banyak** (nama, HOMEBASE, PLACE OF BORN, LAST EDUCATION, dll.) → tidak boleh jadi error; kolom kosong yang sengaja dikosongkan diabaikan dan tidak divalidasi wajib.
 - **Kolom kosong tetap ada** (18–24, 26–37) → tidak diolah aplikasi.
-- **Nama dept/divisi beda antar dua file**, perlu tabel mapping sebelum upload:
-  - HEADCOUNT: `HR-GA FINANCE`, `GA FINANCE`, `HSE EXIM`, `BUSSINES UNIT`, `PRESS`, `QC NON SITE`, `QC AFTER BUFFING`, `QC TRIMMING AND PACKING`, `REPAIR MOLD`
-  - DATABASE: `HRGA & FINANCE`, `GA TEKNIK`, `CMD`, `PRESS PHYLON`, `TRIMMING`, `QC`, `SALES`, `TEKNIK`
 - **Nilai tidak konsisten**: `Mts`/`MTS`, `Smp`/`SMP`, `SMA` vs `SMK/SMA`, spasi liar di `PLACEMENT` → normalisasi saat upload.
 - **Baris kosong di ekor file** (setelah baris data terakhir) → dilewati.
-- **Merged cell** di sheet HEADCOUNT ACTUAL → ditangani saat baca.
 - `AGE` dan `WORKING DURATION` berupa teks `"X Tahun, Y Bulan, Z Hari"` → bisa dihitung ulang dari `DATE OF BORN` / `JOIN DATE`.
-- `TKA`: sheet Database TKA (6 baris) dan kolom TKA di HEADCOUNT ACTUAL (5) belum tentu sama → ditampilkan terpisah apa adanya.
+- `TKA`: diambil dari sheet `Database TKA` (6 baris) — satu-satunya sumber data TKA.
 
 ---
 
@@ -67,7 +65,7 @@ Struktur yang wajib ditangani aplikasi (berlaku untuk file asli nanti):
 
 1. Fitur **upload Excel** (format `DATABASE KARYAWAN.xlsx` sheet 1) → validasi → simpan ke database.
 2. **Dashboard utama** dengan KPI + chart.
-3. **Digitalisasi HEADCOUNT ACTUAL** (matriks dept × divisi × jabatan).
+3. **Matriks headcount per dept × divisi × jabatan** — dihitung dari data upload, bukan dari sheet HEADCOUNT ACTUAL.
 4. Halaman detail / daftar karyawan (filter & pencarian).
 
 Di luar lingkup: aplikasi absensi, payroll, dan kolom kosong yang sengaja tidak diolah.
@@ -135,24 +133,24 @@ Alur:
 
 ## 6. Rencana Dashboard & Chart
 
-### 5.1 KPI Cards (atas)
+### 6.1 KPI Cards (atas)
 
 - Total karyawan (basis resmi yang disepakati)
 - AKTIF vs NON-AKTIF — data saat ini 273 / 65
 - PERMANENT vs PROBATION vs GMP — 222 / 110 / 6
 - Total TKA — 6 (sheet TKA)
 
-### 5.2 Chart wajib
+### 6.2 Chart wajib
 
 | # | Chart | Sumber / alasan |
 |---|---|---|
 | 1 | **Gauge / progress bar target 70% Batang** | KPI utama permintaan HR. Angka besar `% HOMEBASE = BATANG` + garis target 70%, warna hijau/merah. Saat ini **222/338 = 65,7%** (basis 284 nama: 193/284 = 68,0%) → masih kurang **15 orang** (basis 338) atau **6 orang** (basis 284). HOMEBASE kosong dihitung "bukan Batang". |
 | 2 | **Horizontal bar Top asal daerah** | 10 kabupaten teratas + bar "lainnya". Batang dipisah warna. Saat ini: BATANG 222, BREBES 22, KENDAL 11, TEGAL 9, PEKALONGAN 9, TANGERANG 4, KUDUS/CILACAP 3, dst. |
 | 3 | **Donut komposisi asal** | Batang / Luar Batang / Kosong (31 baris) — pelengkap gauge, memperlihatkan data bolong. |
-| 4 | **Stacked bar HEADCOUNT ACTUAL per DEPT × POSITION** | Digitalisasi matriks: sumbu X divisi/dept, stack = OPERATOR/STAFF/LEADER/SPV/JR MANAGER/MANAGER; TKA baris terpisah. Pengganti rekap manual. |
+| 4 | **Stacked bar per DEPT/DIVISI × POSITION** | Dihitung dari data upload (kolom DEPARTEMENT, DIVISION, POSITION): sumbu X divisi, stack = OPERATOR/STAFF/LEADER/SPV/JR MANAGER/MANAGER. TKA ditampilkan dari sheet `Database TKA`. Pengganti rekap manual HEADCOUNT ACTUAL. |
 | 5 | **Bar per divisi** | BUFFING 149, PRESS PHYLON 54, TRIMMING 34, QC 23, PPIC 12, … (horizontal, urut, Top 10 + lainnya). |
 
-### 5.3 Chart pelengkap
+### 6.3 Chart pelengkap
 
 | # | Chart | Catatan |
 |---|---|---|
@@ -160,9 +158,9 @@ Alur:
 | 7 | Pyramid / bar umur per bucket + gender | Bucket 18–25, 26–35, 36–45, 46+ (dari `AGE` / `DATE OF BORN`) |
 | 8 | Bar stacked pendidikan | SMK 86, SMA 35, S1 17, D3 3, …; 186 kosong ditampilkan |
 | 9 | Line tren join per bulan | Semua `JOIN DATE` tahun 2026, 34 tanggal unik |
-| 10 | Tabel matrix HEADCOUNT ACTUAL | Persis Excel + TOTAL & TOTAL ALL 284, bisa export |
+| 10 | Tabel matrix dept × divisi × jabatan | Dihitung dari data upload + total per baris/kolom, bisa export Excel |
 
-**Urutan prioritas**: 5.2 (wajib) dulu, lalu 5.3 sesuai waktu.
+**Urutan prioritas**: 6.2 (wajib) dulu, lalu 6.3 sesuai waktu.
 
 ---
 
@@ -170,7 +168,7 @@ Alur:
 
 | Tahap | Tanggal | Output |
 |---|---|---|
-| Kerangka Tertulis | 29/12/2026 – 08/01/2027 | Dokumen rencana ini + keputusan HR (basis angka, mapping dept/divisi, aturan HOMEBASE kosong) |
+| Kerangka Tertulis | 29/12/2026 – 08/01/2027 | Dokumen rencana ini + keputusan HR (sumber data tunggal, aturan HOMEBASE kosong, format file upload) |
 | Start Project | 11/01/2027 – 22/01/2027 | Fitur upload + database + dashboard chart wajib |
 | Revision Time | 25/01/2027 – 29/01/2027 | Perbaikan sesuai masukan HR |
 
@@ -179,7 +177,7 @@ Alur:
 ## 8. Yang Diminta dari HR
 
 1. Contoh file Excel **terbaru** untuk uji coba upload, dan konfirmasi formatnya tetap sama dengan `DATABASE KARYAWAN.xlsx` sheet 1.
-2. Tabel **mapping nama dept/divisi** kalau HEADCOUNT ACTUAL dan file karyawan memang memakai penamaan berbeda.
+2. Konfirmasi bahwa rekap `HEADCOUNT ACTUAL` tidak dipakai lagi — dashboard memakai data karyawan hasil upload (+ sheet `Database TKA`).
 3. Aturan untuk **HOMEBASE kosong** pada target 70% (usul: dihitung "bukan Batang").
 4. Konfirmasi nilai standar **LAST EDUCATION** (SMK/SMA, MTS, SMP, D3, S1, …).
 5. Konfirmasi kolom **NAMA** boleh diberi header resmi `NAMA` di file upload.
