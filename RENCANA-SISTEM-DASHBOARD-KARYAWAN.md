@@ -107,7 +107,17 @@ Di luar lingkup: aplikasi absensi, payroll, dan kolom kosong yang sengaja tidak 
 
 **GENDER**: `L` (laki-laki) dan `P` (perempuan).
 
-**LAST EDUCATION** — masih menunggu (lihat seksi 9).
+**LAST EDUCATION** — digabung ke jenjang setara:
+
+| Nilai baku | Mencakup |
+|---|---|
+| SD | SD |
+| SMP | SMP, MTS |
+| SMA/SMK | SMA, SMK, MA |
+| D3 | D3 |
+| S1 | S1 |
+
+Di data contoh (aktif): SMA/SMK 100 (SMK 74 + SMA 25 + MA 1), SMP 8 (SMP 6 + MTS 2), S1 12, D3 3, SD 2, kosong 148.
 
 ### 4.2 Daftar Departemen & Divisi (acuan dari DATABASE KARYAWAN.xlsx)
 
@@ -232,9 +242,8 @@ Alur:
 ## 9. Hal yang Belum Diputuskan
 
 1. **Nama aplikasi + domain** — usul XinData, domain menyusul.
-2. **Nilai standar LAST EDUCATION** — `SMK` dan `SMA` tetap terpisah atau digabung `SMK/SMA` (file contoh memakai SMK/SMA); `MTS`, `SMP`, `D3`, `S1`, `MA`, `SD`.
-3. **Daftar resmi DEPARTEMENT dan DIVISION** untuk validasi upload (semua kolom wajib, jadi nilai di luar daftar harus ditolak atau dinormalisasi), termasuk divisi `QC` vs `QC BUFFING`/`QC INCOMING` dan divisi bernama sama dengan dept (`QUALITY CONTROL`).
-4. **Username akun HR bersama** dan siapa yang menyimpan password.
-5. **Export JPG per chart** — konfirmasi resolusi/ukuran (mis. 1200 px lebar) dan apakah perlu judul + filter ikut di gambar.
-6. Contoh file Excel **terbaru** untuk uji coba upload, dan konfirmasi formatnya tetap sama dengan `DATABASE KARYAWAN.xlsx` sheet 1.
-7. Apakah daftar karyawan cukup **read-only + filter/pencarian** (tanpa form tambah/edit manual) — usul: ya, data hanya dari upload.
+2. **Username akun HR bersama** dan siapa yang menyimpan password.
+3. **Export JPG per chart** — konfirmasi resolusi/ukuran (mis. 1200 px lebar) dan apakah perlu judul + filter ikut di gambar.
+4. Contoh file Excel **terbaru** untuk uji coba upload, dan konfirmasi formatnya tetap sama dengan `DATABASE KARYAWAN.xlsx` sheet 1.
+5. Apakah daftar karyawan cukup **read-only + filter/pencarian** (tanpa form tambah/edit manual) — usul: ya, data hanya dari upload.
+6. Nama aplikasi + domain (menyusul dari HR).
