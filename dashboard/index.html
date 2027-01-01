@@ -32,23 +32,23 @@
 <body>
 <header>
   <h1>Dashboard Karyawan — PT Xinxun Teknologi Indonesia</h1>
-  <p>Contoh chart dengan ApexCharts · data dari <code>DATABASE KARYAWAN.xlsx</code> (338 baris berstatus) sumber data tunggal <code>DATABASE KARYAWAN.xlsx</code></p>
+  <p>Contoh chart dengan ApexCharts · data dari <code>DATABASE KARYAWAN.xlsx</code> (338 baris berstatus) sumber data tunggal <code>DATABASE KARYAWAN.xlsx</code> · basis: karyawan AKTIF (WNI)</p>
 </header>
 <main>
-  <div class="note"><b>Data contoh.</b> HOMEBASE kosong (31 baris) dihitung "bukan Batang". Sheet HEADCOUNT ACTUAL tidak dipakai lagi — semua angka dihitung dari data upload.</div>
+  <div class="note"><b>Data contoh (dummy).</b> Basis: karyawan AKTIF (273 dari 338 baris; NON-AKTIF 65 dikeluarkan, TKA tidak dihitung). HOMEBASE kosong dikeluarkan dari pembagi — di data aktif tidak ada yang kosong.</div>
 
   <div class="kpis">
-    <div class="kpi"><div class="label">Total Karyawan</div><div class="value">338</div><div class="sub">semua baris berstatus</div></div>
-    <div class="kpi ok"><div class="label">Aktif</div><div class="value">273</div><div class="sub">NON-AKTIF 65</div></div>
-    <div class="kpi bad"><div class="label">Karyawan Batang</div><div class="value">65,7%</div><div class="sub">222 dari 338 · target 70%</div></div>
-    <div class="kpi"><div class="label">Kurang</div><div class="value">15</div><div class="sub">orang untuk capai 70%</div></div>
+    <div class="kpi"><div class="label">Karyawan Aktif</div><div class="value">273</div><div class="sub">NON-AKTIF 65 dikeluarkan</div></div>
+    <div class="kpi"><div class="label">Homebase Terisi</div><div class="value">273</div><div class="sub">kosong 0 · WNI saja</div></div>
+    <div class="kpi ok"><div class="label">Karyawan Batang</div><div class="value">71,8%</div><div class="sub">196 dari 273 · target 70%</div></div>
+    <div class="kpi ok"><div class="label">Target 70%</div><div class="value">Tercapai</div><div class="sub">surplus 4 orang</div></div>
     <div class="kpi"><div class="label">Total TKA</div><div class="value">6</div><div class="sub">sheet Database TKA</div></div>
   </div>
 
   <div class="grid">
     <div class="card c4">
       <h2>Target 70% Karyawan Asal Kabupaten Batang</h2>
-      <div class="hint">HOMEBASE = BATANG terhadap seluruh karyawan</div>
+      <div class="hint">HOMEBASE = BATANG terhadap karyawan aktif yang HOMEBASE-nya terisi</div>
       <div id="gauge"></div>
     </div>
     <div class="card c4">
@@ -75,12 +75,12 @@
 
     <div class="card c6">
       <h2>Jumlah Karyawan per Divisi</h2>
-      <div class="hint">Dari DATABASE KARYAWAN (338 baris)</div>
+      <div class="hint">Dari DATABASE KARYAWAN — karyawan aktif (273 baris)</div>
       <div id="barDivisi"></div>
     </div>
     <div class="card c6">
       <h2>Pendidikan Terakhir</h2>
-      <div class="hint">LAST EDUCATION (186 baris kosong ditampilkan terpisah)</div>
+      <div class="hint">LAST EDUCATION (148 baris kosong ditampilkan terpisah)</div>
       <div id="barEdu"></div>
     </div>
 
@@ -103,24 +103,24 @@
 const fmt = n => n.toLocaleString('id-ID');
 const base = {chart:{fontFamily:'inherit',toolbar:{show:false}},dataLabels:{enabled:false},legend:{position:'bottom'},grid:{borderColor:'#eef1f6'}};
 
-/* 1. Gauge 70% */
+/* 1. Gauge 70% (basis karyawan aktif) */
 new ApexCharts(document.querySelector('#gauge'), {
   ...base,
   chart:{...base.chart,type:'radialBar',height:250},
-  series:[65.7],
+  series:[71.8],
   plotOptions:{radialBar:{startAngle:-110,endAngle:110,hollow:{size:'58%'},
     track:{background:'#eef1f6'},dataLabels:{show:true,name:{show:true,fontSize:'13px',color:'#6b7689',offsetY:-8},
-    value:{fontSize:'30px',fontWeight:700,color:'#dc2626',offsetY:4,formatter:v=>v.toFixed(1)+'%'},
-    total:{show:true,label:'Target 70%',fontSize:'12px',color:'#6b7689',formatter:()=> '222 / 338'}}}},
-  colors:['#dc2626']
+    value:{fontSize:'30px',fontWeight:700,color:'#16a34a',offsetY:4,formatter:v=>v.toFixed(1)+'%'},
+    total:{show:true,label:'Target 70%',fontSize:'12px',color:'#6b7689',formatter:()=> '196 / 273'}}}},
+  colors:['#16a34a']
 }).render();
 
 /* 2. Donut asal */
 new ApexCharts(document.querySelector('#donutAsal'), {
   ...base,
   chart:{...base.chart,type:'donut',height:250},
-  series:[222,85,31],
-  labels:['Batang','Luar Batang','Tidak diketahui'],
+  series:[196,77],
+  labels:['Batang','Luar Batang'],
   colors:['#2563eb','#94a3b8','#e2e8f0'],
   stroke:{width:0},
   legend:{...base.legend,formatter:(s,v)=>s+' — '+fmt(v)},
@@ -132,9 +132,9 @@ new ApexCharts(document.querySelector('#donutAsal'), {
 new ApexCharts(document.querySelector('#donutType'), {
   ...base,
   chart:{...base.chart,type:'donut',height:250},
-  series:[222,110,6],
-  labels:['PERMANENT','PROBATION','GMP'],
-  colors:['#16a34a','#f59e0b','#64748b'],
+  series:[218,55],
+  labels:['PERMANENT','PROBATION'],
+  colors:['#16a34a','#f59e0b'],
   stroke:{width:0},
   legend:{...base.legend,formatter:(s,v)=>s+' — '+fmt(v)},
   plotOptions:{pie:{donut:{size:'62%'}}},
@@ -143,18 +143,17 @@ new ApexCharts(document.querySelector('#donutType'), {
 
 /* 4. Bar asal daerah (per-point warna) */
 const asal = [
-  {x:'BATANG',y:222,fillColor:'#2563eb'},
-  {x:'BREBES',y:22,fillColor:'#94a3b8'},
-  {x:'KENDAL',y:11,fillColor:'#94a3b8'},
-  {x:'TEGAL',y:9,fillColor:'#94a3b8'},
+  {x:'BATANG',y:196,fillColor:'#2563eb'},
+  {x:'BREBES',y:20,fillColor:'#94a3b8'},
   {x:'PEKALONGAN',y:9,fillColor:'#94a3b8'},
+  {x:'KENDAL',y:8,fillColor:'#94a3b8'},
+  {x:'TEGAL',y:8,fillColor:'#94a3b8'},
   {x:'TANGERANG',y:4,fillColor:'#94a3b8'},
   {x:'KUDUS',y:3,fillColor:'#94a3b8'},
   {x:'CILACAP',y:3,fillColor:'#94a3b8'},
   {x:'JAKARTA',y:2,fillColor:'#94a3b8'},
   {x:'KARAWANG',y:2,fillColor:'#94a3b8'},
-  {x:'Lainnya (16 kab.)',y:20,fillColor:'#cbd5e1'},
-  {x:'Tidak diketahui',y:31,fillColor:'#fca5a5'}
+  {x:'Lainnya (14 kab.)',y:18,fillColor:'#cbd5e1'}
 ];
 new ApexCharts(document.querySelector('#barAsal'), {
   ...base,
@@ -169,11 +168,11 @@ new ApexCharts(document.querySelector('#barAsal'), {
 /* 5. Stacked bar per DEPT x POSITION (dari data upload) */
 const posNames = ['OPERATOR','STAFF','LEADER','SPV','JR. MANAGER','MANAGER'];
 const hc = {
-  'CMD':              [212,4,13,5,2,1],
-  'QUALITY CONTROL':  [49,3,7,4,1,0],
-  'HRGA & FINANCE':   [4,4,2,2,0,2],
-  'PPIC':             [4,6,1,1,0,0],
-  'GA TEKNIK':        [5,3,0,0,0,0],
+  'CMD':              [175,4,11,5,1,1],
+  'QUALITY CONTROL':  [35,2,5,3,1,0],
+  'HRGA & FINANCE':   [3,4,2,2,0,1],
+  'PPIC':             [4,4,1,0,0,0],
+  'GA TEKNIK':        [3,3,0,0,0,0],
   'TEKNIK':           [0,0,0,2,0,0],
   'SALES':            [0,0,1,0,0,0]
 };
@@ -193,9 +192,9 @@ new ApexCharts(document.querySelector('#stackHeadcount'), {
 
 /* 6. Bar divisi (DB karyawan) */
 const divData = [
-  ['BUFFING',149],['PRESS PHYLON',54],['TRIMMING',34],['QC',23],['PPIC',12],
-  ['QC BUFFING',9],['QC INCOMING',8],['QC FINISHING',8],['MEKANIK',7],['GA',6],
-  ['QC PRESS',6],['HR',4],['FINANCE',3],['LAINNYA (9 div.)',16]
+  ['BUFFING',125],['PRESS PHYLON',42],['TRIMMING',30],['QC',13],['PPIC',9],
+  ['QC BUFFING',9],['QC INCOMING',6],['QC FINISHING',6],['GA',5],['MEKANIK',5],
+  ['QC PRESS',4],['FINANCE',3],['HR',3],['LAINNYA (8 div.)',13]
 ];
 new ApexCharts(document.querySelector('#barDivisi'), {
   ...base,
@@ -209,7 +208,7 @@ new ApexCharts(document.querySelector('#barDivisi'), {
 }).render();
 
 /* 7. Pendidikan */
-const edu = [['Kosong',186],['SMK',86],['SMA',35],['S1',17],['SMP',6],['D3',3],['SD',2],['MTS',2],['MA',1]];
+const edu = [['Kosong',148],['SMK',74],['SMA',25],['S1',12],['SMP',6],['D3',3],['MTS',2],['SD',2],['MA',1]];
 new ApexCharts(document.querySelector('#barEdu'), {
   ...base,
   chart:{...base.chart,type:'bar',height:320},
@@ -224,8 +223,8 @@ new ApexCharts(document.querySelector('#barEdu'), {
 new ApexCharts(document.querySelector('#lineJoin'), {
   ...base,
   chart:{...base.chart,type:'area',height:280},
-  series:[{name:'Join',data:[1,35,131,106,10,8,47]}],
-  xaxis:{categories:['Jun','Jul','Agu','Sep','Okt','Nov','Des'],axisBorder:{show:false},axisTicks:{show:false}},
+  series:[{name:'Join',data:[25,113,80,7,8,40]}],
+  xaxis:{categories:['Jul','Agu','Sep','Okt','Nov','Des'],axisBorder:{show:false},axisTicks:{show:false}},
   colors:['#2563eb'],
   fill:{type:'gradient',gradient:{shadeIntensity:1,opacityFrom:.35,opacityTo:.05,stops:[0,100]}},
   stroke:{curve:'smooth',width:3},
@@ -238,9 +237,9 @@ new ApexCharts(document.querySelector('#lineJoin'), {
 new ApexCharts(document.querySelector('#donutGender'), {
   ...base,
   chart:{...base.chart,type:'donut',height:280},
-  series:[199,134,5],
-  labels:['Laki-laki','Perempuan','Tidak diketahui'],
-  colors:['#2563eb','#ec4899','#e2e8f0'],
+  series:[167,106],
+  labels:['Laki-laki','Perempuan'],
+  colors:['#2563eb','#ec4899'],
   stroke:{width:0},
   legend:{...base.legend,formatter:(s,v)=>s+' — '+fmt(v)},
   plotOptions:{pie:{donut:{size:'62%'}}},

@@ -72,7 +72,23 @@ Di luar lingkup: aplikasi absensi, payroll, dan kolom kosong yang sengaja tidak 
 
 ---
 
-## 4. Tech Stack
+## 4. Keputusan HR
+
+| Topik | Keputusan |
+|---|---|
+| Basis perhitungan | **Karyawan AKTIF, WNI saja** — NON-AKTIF (65 baris) dan TKA dikeluarkan dari hitungan chart. Di data contoh: 273 aktif dari 338 baris. |
+| Target Batang 70% | Dihitung dari karyawan aktif yang HOMEBASE-nya terisi (HOMEBASE kosong dikeluarkan dari pembagi — di data prod tidak akan kosong). **Hasil di data contoh: 196/273 = 71,8% → sudah tercapai, surplus 4 orang.** |
+| TKA | Ditampilkan terpisah (sheet `Database TKA`), tidak masuk statistik karyawan. |
+| Upload | **Mengganti total** data lama (replace), bukan append — HR upload file terbaru yang lengkap; file lama disimpan sebagai riwayat. |
+| Validasi kolom | **Semua kolom wajib diisi** (kecuali kolom yang memang tidak diolah). |
+| Header kolom nama | Kolom C diberi header **`NAMA`** di file upload. |
+| Login | **Satu akun bersama** dulu untuk HR. |
+| Export | **Export JPG per chart** (tombol di tiap chart; ApexCharts `dataURI` → PNG lalu konversi JPEG). |
+| Nama aplikasi & domain | Menyusul. |
+
+---
+
+## 5. Tech Stack
 
 Keputusan: **native PHP 8.3 + MariaDB + vanilla JS + ApexCharts**, tanpa framework dan tanpa build step.
 
@@ -85,7 +101,7 @@ Keputusan: **native PHP 8.3 + MariaDB + vanilla JS + ApexCharts**, tanpa framewo
 | Frontend | HTML + vanilla JS + ApexCharts (CDN) | Tanpa build step; PHP kirim data via `json_encode` |
 | Chart | ApexCharts | Gauge 70% Batang, bar, donut, stacked bar, area — sudah dicoba di https://assets.najmifaza.my.id/xinxun/ |
 
-### 4.1 Rencana Login HR
+### 5.1 Rencana Login HR
 
 - Tabel `users`: `id`, `username`, `password_hash`, `nama`, `role`, `aktif`, `created_at`.
 - Password disimpan dengan `password_hash()` (bcrypt); verifikasi `password_verify()`.
@@ -95,7 +111,7 @@ Keputusan: **native PHP 8.3 + MariaDB + vanilla JS + ApexCharts**, tanpa framewo
 - CSRF token di semua form (login, upload, tambah/edit/hapus karyawan).
 - Tidak ada halaman publik; semua data hanya bisa diakses HR yang login.
 
-### 4.2 Struktur File
+### 5.2 Struktur File
 
 ```
 app/
@@ -110,7 +126,7 @@ app/
   uploads/         simpan file asli (tidak bisa diakses langsung)
 ```
 
-### 4.3 Yang Ditolak & Kenapa
+### 5.3 Yang Ditolak & Kenapa
 
 - **Node/Next.js + Prisma**: butuh Node runtime + build step, deploy lebih ribet, parsing xlsx kurang nyaman untuk data kotor.
 - **Python FastAPI + pandas**: parsing paling enak, tapi hosting Python di lingkungan perusahaan biasanya tidak tersedia → sulit diserahkan.
@@ -118,7 +134,7 @@ app/
 
 ---
 
-## 5. Rencana Fitur Upload
+## 6. Rencana Fitur Upload
 
 Alur:
 
@@ -131,40 +147,40 @@ Alur:
 
 ---
 
-## 6. Rencana Dashboard & Chart
+## 7. Rencana Dashboard & Chart
 
-### 6.1 KPI Cards (atas)
+### 7.1 KPI Cards (atas)
 
-- Total karyawan (basis resmi yang disepakati)
-- AKTIF vs NON-AKTIF — data saat ini 273 / 65
-- PERMANENT vs PROBATION vs GMP — 222 / 110 / 6
-- Total TKA — 6 (sheet TKA)
+- Karyawan aktif (WNI) — basis semua chart: 273 (data contoh; total baris 338, NON-AKTIF 65 dikeluarkan)
+- Karyawan Batang — 196/273 = 71,8% (target 70% tercapai, surplus 4)
+- PERMANENT vs PROBATION — 218 / 55 (data aktif)
+- Total TKA — 6 (sheet TKA, di luar statistik)
 
-### 6.2 Chart wajib
+### 7.2 Chart wajib
 
 | # | Chart | Sumber / alasan |
 |---|---|---|
-| 1 | **Gauge / progress bar target 70% Batang** | KPI utama permintaan HR. Angka besar `% HOMEBASE = BATANG` + garis target 70%, warna hijau/merah. Saat ini **222/338 = 65,7%** (basis 284 nama: 193/284 = 68,0%) → masih kurang **15 orang** (basis 338) atau **6 orang** (basis 284). HOMEBASE kosong dihitung "bukan Batang". |
-| 2 | **Horizontal bar Top asal daerah** | 10 kabupaten teratas + bar "lainnya". Batang dipisah warna. Saat ini: BATANG 222, BREBES 22, KENDAL 11, TEGAL 9, PEKALONGAN 9, TANGERANG 4, KUDUS/CILACAP 3, dst. |
-| 3 | **Donut komposisi asal** | Batang / Luar Batang / Kosong (31 baris) — pelengkap gauge, memperlihatkan data bolong. |
-| 4 | **Stacked bar per DEPT/DIVISI × POSITION** | Dihitung dari data upload (kolom DEPARTEMENT, DIVISION, POSITION): sumbu X divisi, stack = OPERATOR/STAFF/LEADER/SPV/JR MANAGER/MANAGER. TKA ditampilkan dari sheet `Database TKA`. Pengganti rekap manual HEADCOUNT ACTUAL. |
-| 5 | **Bar per divisi** | BUFFING 149, PRESS PHYLON 54, TRIMMING 34, QC 23, PPIC 12, … (horizontal, urut, Top 10 + lainnya). |
+| 1 | **Gauge / progress bar target 70% Batang** | KPI utama permintaan HR. Angka besar `% HOMEBASE = BATANG` + garis target 70%, warna hijau/merah. Basis: karyawan aktif yang HOMEBASE-nya terisi. **Data contoh: 196/273 = 71,8% → tercapai, surplus 4 orang.** |
+| 2 | **Horizontal bar Top asal daerah** | 10 kabupaten teratas + bar "lainnya". Batang dipisah warna. Data aktif: BATANG 196, BREBES 20, PEKALONGAN 9, KENDAL 8, TEGAL 8, TANGERANG 4, KUDUS/CILACAP 3, JAKARTA/KARAWANG 2, lainnya 18. |
+| 3 | **Donut komposisi asal** | Batang 196 / Luar Batang 77 (data aktif). |
+| 4 | **Stacked bar per DEPARTEMENT × POSITION** | Dihitung dari data upload (kolom DEPARTEMENT, DIVISION, POSITION): sumbu X dept, stack = OPERATOR/STAFF/LEADER/SPV/JR MANAGER/MANAGER. Data aktif: CMD 196, QUALITY CONTROL 46, HRGA & FINANCE 12, PPIC 9, GA TEKNIK 6, TEKNIK 2, SALES 1. TKA ditampilkan dari sheet `Database TKA`. |
+| 5 | **Bar per divisi** | BUFFING 125, PRESS PHYLON 42, TRIMMING 30, QC 13, PPIC 9, QC BUFFING 9, … (horizontal, urut, Top 13 + lainnya). |
 
-### 6.3 Chart pelengkap
+### 7.3 Chart pelengkap
 
 | # | Chart | Catatan |
 |---|---|---|
-| 6 | Donut gender | L 199 / P 134 / kosong 5 |
+| 6 | Donut gender | L 167 / P 106 |
 | 7 | Pyramid / bar umur per bucket + gender | Bucket 18–25, 26–35, 36–45, 46+ (dari `AGE` / `DATE OF BORN`) |
-| 8 | Bar stacked pendidikan | SMK 86, SMA 35, S1 17, D3 3, …; 186 kosong ditampilkan |
-| 9 | Line tren join per bulan | Semua `JOIN DATE` tahun 2026, 34 tanggal unik |
+| 8 | Bar stacked pendidikan | SMK 74, SMA 25, S1 12, SMP 6, D3 3, …; 148 kosong ditampilkan |
+| 9 | Line tren join per bulan | Jul 25, Agu 113, Sep 80, Okt 7, Nov 8, Des 40 (data aktif) |
 | 10 | Tabel matrix dept × divisi × jabatan | Dihitung dari data upload + total per baris/kolom, bisa export Excel |
 
-**Urutan prioritas**: 6.2 (wajib) dulu, lalu 6.3 sesuai waktu.
+**Urutan prioritas**: 7.2 (wajib) dulu, lalu 7.3 sesuai waktu.
 
 ---
 
-## 7. Timeline
+## 8. Timeline
 
 | Tahap | Tanggal | Output |
 |---|---|---|
@@ -174,10 +190,12 @@ Alur:
 
 ---
 
-## 8. Yang Diminta dari HR
+## 9. Hal yang Belum Diputuskan
 
-1. Contoh file Excel **terbaru** untuk uji coba upload, dan konfirmasi formatnya tetap sama dengan `DATABASE KARYAWAN.xlsx` sheet 1.
-2. Konfirmasi bahwa rekap `HEADCOUNT ACTUAL` tidak dipakai lagi — dashboard memakai data karyawan hasil upload (+ sheet `Database TKA`).
-3. Aturan untuk **HOMEBASE kosong** pada target 70% (usul: dihitung "bukan Batang").
-4. Konfirmasi nilai standar **LAST EDUCATION** (SMK/SMA, MTS, SMP, D3, S1, …).
-5. Konfirmasi kolom **NAMA** boleh diberi header resmi `NAMA` di file upload.
+1. **Nama aplikasi + domain** — usul XinData, domain menyusul.
+2. **Nilai standar LAST EDUCATION** — `SMK` dan `SMA` tetap terpisah atau digabung `SMK/SMA` (file contoh memakai SMK/SMA); `MTS`, `SMP`, `D3`, `S1`, `MA`, `SD`.
+3. **Daftar resmi DEPARTEMENT dan DIVISION** untuk validasi upload (semua kolom wajib, jadi nilai di luar daftar harus ditolak atau dinormalisasi).
+4. **Username akun HR bersama** dan siapa yang menyimpan password.
+5. **Export JPG per chart** — konfirmasi resolusi/ukuran (mis. 1200 px lebar) dan apakah perlu judul + filter ikut di gambar.
+6. Contoh file Excel **terbaru** untuk uji coba upload, dan konfirmasi formatnya tetap sama dengan `DATABASE KARYAWAN.xlsx` sheet 1.
+7. Apakah daftar karyawan cukup **read-only + filter/pencarian** (tanpa form tambah/edit manual) — usul: ya, data hanya dari upload.
