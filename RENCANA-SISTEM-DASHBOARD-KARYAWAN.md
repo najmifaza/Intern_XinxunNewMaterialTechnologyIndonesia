@@ -86,6 +86,29 @@ Di luar lingkup: aplikasi absensi, payroll, dan kolom kosong yang sengaja tidak 
 | Export | **Export JPG per chart** (tombol di tiap chart; ApexCharts `dataURI` → PNG lalu konversi JPEG). |
 | Nama aplikasi & domain | Menyusul. |
 
+### 4.1 Nilai Baku
+
+**PTKP / TAX STATUS** (12 kode, disimpan sebagai kode; keterangan & nominal ikut ditampilkan):
+
+| Kode | Keterangan | PTKP / Tahun |
+|---|---|---|
+| TK/0 | Tidak kawin, tanpa tanggungan | Rp54.000.000 |
+| TK/1 | Tidak kawin, 1 tanggungan | Rp58.500.000 |
+| TK/2 | Tidak kawin, 2 tanggungan | Rp63.000.000 |
+| TK/3 | Tidak kawin, 3 tanggungan | Rp67.500.000 |
+| K/0 | Kawin, tanpa tanggungan | Rp58.500.000 |
+| K/1 | Kawin, 1 tanggungan | Rp63.000.000 |
+| K/2 | Kawin, 2 tanggungan | Rp67.500.000 |
+| K/3 | Kawin, 3 tanggungan | Rp72.000.000 |
+| K/I/0 | Kawin, penghasilan istri digabung, tanpa tanggungan | Rp112.500.000 |
+| K/I/1 | Kawin, penghasilan istri digabung, 1 tanggungan | Rp117.000.000 |
+| K/I/2 | Kawin, penghasilan istri digabung, 2 tanggungan | Rp121.500.000 |
+| K/I/3 | Kawin, penghasilan istri digabung, 3 tanggungan | Rp126.000.000 |
+
+**GENDER**: `L` (laki-laki) dan `P` (perempuan).
+
+**LAST EDUCATION** — masih menunggu (lihat seksi 9).
+
 ---
 
 ## 5. Tech Stack
@@ -194,7 +217,7 @@ Alur:
 
 1. **Nama aplikasi + domain** — usul XinData, domain menyusul.
 2. **Nilai standar LAST EDUCATION** — `SMK` dan `SMA` tetap terpisah atau digabung `SMK/SMA` (file contoh memakai SMK/SMA); `MTS`, `SMP`, `D3`, `S1`, `MA`, `SD`.
-3. **Daftar resmi DEPARTEMENT dan DIVISION** untuk validasi upload (semua kolom wajib, jadi nilai di luar daftar harus ditolak atau dinormalisasi).
+3. **Daftar resmi DEPARTEMENT dan DIVISION** untuk validasi upload (semua kolom wajib, jadi nilai di luar daftar harus ditolak atau dinormalisasi), termasuk divisi `QC` vs `QC BUFFING`/`QC INCOMING` dan divisi bernama sama dengan dept (`QUALITY CONTROL`).
 4. **Username akun HR bersama** dan siapa yang menyimpan password.
 5. **Export JPG per chart** — konfirmasi resolusi/ukuran (mis. 1200 px lebar) dan apakah perlu judul + filter ikut di gambar.
 6. Contoh file Excel **terbaru** untuk uji coba upload, dan konfirmasi formatnya tetap sama dengan `DATABASE KARYAWAN.xlsx` sheet 1.
