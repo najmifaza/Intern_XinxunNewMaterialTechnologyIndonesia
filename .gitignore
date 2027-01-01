@@ -1,3 +1,4 @@
 *.xlsx
+!template/*.xlsx
 uploads/
 .env
