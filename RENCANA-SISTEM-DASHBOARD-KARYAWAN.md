@@ -109,6 +109,22 @@ Di luar lingkup: aplikasi absensi, payroll, dan kolom kosong yang sengaja tidak 
 
 **LAST EDUCATION** — masih menunggu (lihat seksi 9).
 
+### 4.2 Daftar Departemen & Divisi (acuan dari DATABASE KARYAWAN.xlsx)
+
+Dipakai untuk validasi upload (semua kolom wajib) — nilai di luar daftar ditolak.
+
+| Departemen | Divisi |
+|---|---|
+| CMD | BUFFING, PRESS PHYLON, TRIMMING |
+| GA TEKNIK | MEKANIK, WAREHOUSE |
+| HRGA & FINANCE | GA, HR, FINANCE, HSE |
+| PPIC | PPIC |
+| QUALITY CONTROL | QC, QC BUFFING, QC FINISHING, QC INCOMING, QC PRESS, QC LAB, QC PGA, QC PGS, QC TAEKWANG |
+| SALES | BUSINESS UNIT |
+| TEKNIK | REPAIR MOLD |
+
+Normalisasi: `QUALITY CONTROL` di kolom DIVISION (dept QUALITY CONTROL) **adalah divisi `QC` yang sama** → saat upload digabung ke `QC`. Di data contoh: QC 13 + QUALITY CONTROL 2 = 15 karyawan aktif.
+
 ---
 
 ## 5. Tech Stack
