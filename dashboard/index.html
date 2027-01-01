@@ -94,6 +94,13 @@
       <div class="hint">GENDER</div>
       <div id="donutGender"></div>
     </div>
+
+    <div class="card c12">
+      <h2>Piramida Umur Karyawan per Bucket &times; Gender</h2>
+      <div class="hint">Dari DATE OF BORN (usia per 1 Jan 2027) · 273 karyawan aktif · rata-rata 24,0 tahun</div>
+      <div id="pyramidAge"></div>
+    </div>
+
   </div>
 
   <footer>Contoh mockup — angka diambil dari file Excel saat ini, siap diganti data live.</footer>
@@ -123,7 +130,7 @@ new ApexCharts(document.querySelector('#donutAsal'), {
   labels:['Batang','Luar Batang'],
   colors:['#2563eb','#94a3b8','#e2e8f0'],
   stroke:{width:0},
-  legend:{...base.legend,formatter:(s,v)=>s+' — '+fmt(v)},
+  legend:{...base.legend,formatter:(s,o)=>s+' — '+fmt(o.w.globals.series[o.seriesIndex])},
   plotOptions:{pie:{donut:{size:'62%'}}},
   tooltip:{y:{formatter:v=>fmt(v)+' karyawan'}}
 }).render();
@@ -136,7 +143,7 @@ new ApexCharts(document.querySelector('#donutType'), {
   labels:['PERMANENT','PROBATION'],
   colors:['#16a34a','#f59e0b'],
   stroke:{width:0},
-  legend:{...base.legend,formatter:(s,v)=>s+' — '+fmt(v)},
+  legend:{...base.legend,formatter:(s,o)=>s+' — '+fmt(o.w.globals.series[o.seriesIndex])},
   plotOptions:{pie:{donut:{size:'62%'}}},
   tooltip:{y:{formatter:v=>fmt(v)+' karyawan'}}
 }).render();
@@ -241,10 +248,28 @@ new ApexCharts(document.querySelector('#donutGender'), {
   labels:['Laki-laki','Perempuan'],
   colors:['#2563eb','#ec4899'],
   stroke:{width:0},
-  legend:{...base.legend,formatter:(s,v)=>s+' — '+fmt(v)},
+  legend:{...base.legend,formatter:(s,o)=>s+' — '+fmt(o.w.globals.series[o.seriesIndex])},
   plotOptions:{pie:{donut:{size:'62%'}}},
   tooltip:{y:{formatter:v=>fmt(v)+' karyawan'}}
 }).render();
+
+/* 10. Piramida umur x gender (usia per 1 Jan 2027 dari DATE OF BORN) */
+const ageBuckets = ['18–25','26–35','36–45','46+'];
+new ApexCharts(document.querySelector('#pyramidAge'), {
+  ...base,
+  chart:{...base.chart,type:'bar',height:300,stacked:true,animations:{enabled:false}},
+    series:[
+      {name:'Laki-laki',data:[-108,-51,-6,-2]},
+    {name:'Perempuan',data:[81,21,4,0]}
+  ],
+  plotOptions:{bar:{horizontal:true,barHeight:'55%',borderRadius:3}},
+  xaxis:{categories:ageBuckets,axisBorder:{show:false},axisTicks:{show:false},labels:{formatter:v=>fmt(Math.abs(v))}},
+  colors:['#2563eb','#ec4899'],
+  legend:{...base.legend,position:'top',fontSize:'12px'},
+  grid:{...base.grid,xaxis:{lines:{show:true}},yaxis:{lines:{show:false}}},
+  tooltip:{y:{formatter:v=>fmt(Math.abs(v))+' karyawan'}}
+}).render();
+
 </script>
 </body>
 </html>
